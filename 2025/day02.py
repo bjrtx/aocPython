@@ -1,12 +1,9 @@
-import itertools
-
 from aocd.models import Puzzle
-from collections import Counter
 
 puzzle = Puzzle(year=2025, day=2)
 data = [
-    range.split('-', maxsplit=1)
-    for range in puzzle.input_data.split(',')]
+    range_.split('-', maxsplit=1)
+    for range_ in puzzle.input_data.split(',')]
 
 
 def is_invalid(candidate, lo, hi, cond=False):

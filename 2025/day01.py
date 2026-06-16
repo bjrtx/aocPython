@@ -1,10 +1,4 @@
-import itertools
-import sys
-
 from aocd.models import Puzzle
-from collections import Counter
-
-from sympy import pprint_use_unicode
 
 puzzle = Puzzle(year=2025, day=1)
 data = puzzle.input_data.splitlines()

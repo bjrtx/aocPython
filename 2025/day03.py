@@ -1,4 +1,3 @@
-import re
 from functools import cache
 
 from aocd.models import Puzzle

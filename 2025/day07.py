@@ -1,61 +1,39 @@
-import collections
-import graphlib
-import itertools
-import re
-from operator import itemgetter
-from functools import cache
 from collections import defaultdict
+from functools import cache
+from itertools import chain
+from operator import itemgetter
 
-import more_itertools
 import numpy as np
 from aocd.models import Puzzle
 
-
 puzzle = Puzzle(year=2025, day=7)
-data = puzzle.examples[0].input_data
 data = puzzle.input_data
 
 data = np.array([list(line) for line in data.splitlines()])
-m, n = data.shape
 splitters = np.argwhere(data == '^')
 
 
-splitters_below = {}
+splitters_below: defaultdict[int, tuple[int, int] | None] = defaultdict(lambda: None)
 left_nb = defaultdict(lambda: None)
 right_nb = defaultdict(lambda: None)
 start_pos = tuple(map(int, np.argwhere(data == 'S')[0]))
-for p in itertools.chain(sorted(splitters, key=itemgetter(0), reverse=True),  (start_pos, )):
-    r, c = map(int, p)
-    p = (r, c)
-    if c - 1 in splitters_below:
-        left_nb[p] = splitters_below[c - 1]
-    if c + 1 in splitters_below:
-        right_nb[p] = splitters_below[c + 1]
-    splitters_below[c] = p
 
-
-@cache
-def splits(t):
-    if t:
-        return 1 + splits(left_nb[t]) + splits(right_nb[t])
-    else:
-        return 0
+for r, c in chain(sorted(splitters, key=itemgetter(0), reverse=True),  (start_pos, )):
+    r, c = int(r), int(c)
+    left_nb[(r, c)] = splitters_below[c - 1]
+    right_nb[(r, c)] = splitters_below[c + 1]
+    splitters_below[c] = (r, c)
 
 
 @cache
 def children(t):
-    if t:
-        return {t} | children(left_nb[t]) | children(right_nb[t])
-    else:
-        return set()
+    return {t} | children(left_nb[t]) | children(right_nb[t]) if t else set()
 
 
 @cache
 def timelines(t):
-    if t:
-        return timelines(left_nb[t]) + timelines(right_nb[t])
-    else:
-        return 1
+    return timelines(left_nb[t]) + timelines(right_nb[t]) if t else 1
+
 
 puzzle.answer_a = len(children(start_pos))
 puzzle.answer_b = timelines(start_pos)
