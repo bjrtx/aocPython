@@ -1,5 +1,4 @@
-from collections import Counter
-from itertools import chain, combinations, pairwise, permutations, repeat
+from itertools import combinations, permutations
 
 from aocd.models import Puzzle
 import numpy as np
